@@ -62,9 +62,6 @@ const communityUpdatesFailed = computed(
 const communityUpdatesErrorMessage = computed(() => {
   if (!communityUpdatesFailed.value)
     return null
-  const err = communityUpdatesError.value
-  if (err instanceof Error && err.message.trim().length > 0)
-    return err.message
 
   return 'We couldn\'t load updates. Check your connection and try again.'
 })
