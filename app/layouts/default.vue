@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
+import { hoaDuesNotice } from '~/config/hoa-dues'
 import { getHoaCurrentYear } from '~/utils/hoaMeetingDisplay'
 
 const colorMode = useColorMode()
@@ -315,15 +316,12 @@ watch(
                 </NuxtLink>
               </li>
               <li>
-                <a
-                  href="https://www.payhoa.com"
-                  rel="noopener noreferrer"
-                  target="_blank"
+                <NuxtLink
+                  :to="hoaDuesNotice.to"
                   class="text-sm text-slate-600 transition-colors hover:text-primary-600 dark:text-slate-400 dark:hover:text-primary-400"
                 >
-                  Pay HOA Login
-                  <span class="sr-only"> (opens in a new tab)</span>
-                </a>
+                  {{ hoaDuesNotice.title }}
+                </NuxtLink>
               </li>
               <li>
                 <a
