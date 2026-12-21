@@ -9,6 +9,7 @@ import { formatCommunityUpdateIsoDateTime, getCommunityUpdateTimelinePostedAt } 
 
 const runtimeConfig = useRuntimeConfig()
 const canonicalUpdatesUrl = `${runtimeConfig.public.siteUrl.replace(/\/+$/, '')}/updates`
+const { isAuthenticated } = useOperatorAuth()
 
 const [
   {
@@ -25,8 +26,8 @@ const [
   profileState
 ] = await Promise.all([
   usePaginatedPublicCommunityUpdates(10),
-  useConvexQuery(api.auth.getCurrentUser, {}, { server: false }),
-  useConvexQuery(api.operatorProfiles.getMyOperatorProfile, {}, { server: false })
+  useConvexQuery(api.auth.getCurrentUser, () => isAuthenticated.value ? {} : 'skip', { server: false }),
+  useConvexQuery(api.operatorProfiles.getMyOperatorProfile, () => isAuthenticated.value ? {} : 'skip', { server: false })
 ])
 
 useSeoMeta({
@@ -76,7 +77,8 @@ const displayNameConfigured = computed(() => {
 
 const showBoardPublishingCard = computed(
   () =>
-    !authLoading.value
+    isAuthenticated.value
+    && !authLoading.value
     && convexUser.value != null
     && operatorProfile.value?.role === 'boardMember'
 )

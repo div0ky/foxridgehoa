@@ -4,6 +4,7 @@ import { AuthClient, InMemoryStorage, runWithMutex } from '@convex-dev/auth/brow
 import { ConvexHttpClient } from 'convex/browser'
 import { api } from '~~/convex/_generated/api'
 import { operatorLogin } from '~~/shared/operatorLogin'
+import { OPERATOR_SESSION_HINT_COOKIE } from '~~/shared/operatorSessionHint'
 
 export default defineNuxtPlugin({
   enforce: 'post',
@@ -12,7 +13,7 @@ export default defineNuxtPlugin({
     const client = nuxtApp.$convex ? useConvex() : null
     const router = useRouter()
     const signedIn = useState('operator:signedIn', () => false)
-    const restore = useState('operator:restore', () => true)
+    const sessionHint = useCookie(OPERATOR_SESSION_HINT_COOKIE, { readonly: true })
     const pending = ref(false)
     const toast = useToast()
     // All tabs share the HttpOnly cookie. Serialize sign-in and sign-out with
@@ -91,15 +92,23 @@ export default defineNuxtPlugin({
     }
 
     const init = auth.init()
-    if (client && restore.value) {
+    let restored = false
+    function ensureRestored() {
+      if (restored || signedIn.value || !client)
+        return
+      restored = true
       pending.value = true
       void init.then(connect)
     }
+
+    if (sessionHint.value)
+      ensureRestored()
 
     async function signIn(email: string, password: string) {
       await init
       if (!client)
         throw new Error('Sign-in is unavailable.')
+      restored = true
       const result = await proxy.mutation(api.auth.signInWithUsernamePassword, {
         password,
         username: await operatorLogin(email)
@@ -128,6 +137,6 @@ export default defineNuxtPlugin({
       }
     }
 
-    return { provide: { operatorSession: { pending, signIn, signOut } } }
+    return { provide: { operatorSession: { ensureRestored, pending, signIn, signOut } } }
   }
 })
