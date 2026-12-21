@@ -5,8 +5,8 @@ import { computed, ref, watch } from 'vue'
 import { api } from '~~/convex/_generated/api'
 
 definePageMeta({
-  convexAuth: true,
-  layout: 'admin-dashboard'
+  layout: 'admin-dashboard',
+  middleware: 'operator'
 })
 
 defineOptions({ name: 'AdminContactRoutingPage' })

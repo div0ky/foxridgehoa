@@ -54,7 +54,7 @@ bun run dev
 
 ## Production
 
-Build for production (Vercel static deployment):
+Build for production on Vercel.
 
 ```bash
 bun run build
@@ -101,7 +101,7 @@ Custom Material Design 3-inspired components in `app/components/m3/`:
 
 ## Deployment
 
-Configured for **Vercel static** deployment via `nitro.preset: 'vercel-static'`.
+Use the Vercel Nitro server preset. Admin sessions require the Nuxt server routes and a matching Convex deployment. See [admin sign-in and migration](./docs/admin-auth-setup.md) before deploying an existing site.
 
 ## License
 

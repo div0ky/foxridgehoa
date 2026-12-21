@@ -3,8 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { api } from '~~/convex/_generated/api'
 
 definePageMeta({
-  convexAuth: true,
-  layout: 'admin-dashboard'
+  layout: 'admin-dashboard',
+  middleware: 'operator'
 })
 
 defineOptions({ name: 'AdminAccountPage' })
@@ -14,44 +14,10 @@ const toast = useToast()
 const authState = await useConvexQuery(api.auth.getCurrentUser, {})
 
 const loadingAuth = computed(() => authState.status.value === 'pending')
-type AuthUserLite = {
-  email?: string
-  id?: string
-  name?: string
-}
-const convexUser = computed((): AuthUserLite | null => {
-  const u = authState.data.value?.user
-  return u ?? null
-})
-
+const convexUser = computed(() => authState.data.value?.user ?? null)
 const profileState = await useConvexQuery(api.operatorProfiles.getMyOperatorProfile, {})
 const operatorProfile = computed(() => profileState.data.value?.data.profile ?? null)
-
-const { client, refreshAuth } = useConvexAuth()
-
-type AuthClientResult = Promise<{
-  data?: unknown
-  error?: { message?: string } | null
-}>
-
-/** Better Auth exposes account settings through generated client helpers. */
-type AuthClientAccount = {
-  changePassword?: (
-    opts: {
-      currentPassword: string
-      newPassword: string
-      revokeOtherSessions?: boolean
-    },
-    opts2?: Record<string, unknown>
-  ) => AuthClientResult
-  updateUser?: (
-    opts: {
-      image?: string
-      name?: string
-    },
-    opts2?: Record<string, unknown>
-  ) => AuthClientResult
-}
+const client = useConvex()
 
 const displayNameDraft = ref('')
 const currentPassword = ref('')
@@ -69,18 +35,6 @@ watch(
 const saving = ref(false)
 const changingPassword = ref(false)
 
-function authResultMessage(
-  result: Awaited<AuthClientResult> | undefined,
-  fallback: string
-): string | null {
-  if (!result?.error)
-    return null
-
-  return typeof result.error.message === 'string'
-    ? result.error.message
-    : fallback
-}
-
 async function saveDisplayName() {
   const trimmed = displayNameDraft.value.trim()
   if (!trimmed) {
@@ -92,35 +46,9 @@ async function saveDisplayName() {
     return
   }
 
-  if (!client) {
-    toast.add({
-      color: 'error',
-      description: 'Auth client unavailable. Reload the page.',
-      title: 'Error'
-    })
-    return
-  }
-
-  const updater = (client as AuthClientAccount).updateUser
-  if (typeof updater !== 'function') {
-    toast.add({
-      color: 'error',
-      description: 'Better Auth profile update not available; upgrade Better Auth wiring.',
-      title: 'Cannot update profile'
-    })
-    return
-  }
-
   saving.value = true
   try {
-    const result = await updater({ name: trimmed })
-    const msg = authResultMessage(result, 'Could not save display name.')
-    if (msg) {
-      toast.add({ color: 'error', description: msg, title: 'Update failed' })
-      return
-    }
-
-    await refreshAuth()
+    await client.mutation(api.auth.updateDisplayName, { name: trimmed })
     toast.add({
       color: 'success',
       description: 'Your display name is saved.',
@@ -148,10 +76,10 @@ async function changeAccountPassword() {
     return
   }
 
-  if (newPassword.value.length < 8) {
+  if ([...newPassword.value].length < 10) {
     toast.add({
       color: 'warning',
-      description: 'Use at least 8 characters for the new password.',
+      description: 'Use at least 10 characters for the new password.',
       title: 'Password too short'
     })
     return
@@ -166,42 +94,30 @@ async function changeAccountPassword() {
     return
   }
 
-  if (!client) {
-    toast.add({
-      color: 'error',
-      description: 'Auth client unavailable. Reload the page.',
-      title: 'Error'
-    })
-    return
-  }
-
-  const passwordChanger = (client as AuthClientAccount).changePassword
-  if (typeof passwordChanger !== 'function') {
-    toast.add({
-      color: 'error',
-      description: 'Better Auth password change is not available; upgrade Better Auth wiring.',
-      title: 'Cannot update password'
-    })
-    return
-  }
-
   changingPassword.value = true
   try {
-    const result = await passwordChanger({
+    const result = await client.mutation(api.auth.changePassword, {
       currentPassword: currentPassword.value,
       newPassword: newPassword.value,
-      revokeOtherSessions: true
+      signOutOtherSessions: true
     })
-    const msg = authResultMessage(result, 'Could not update password.')
-    if (msg) {
-      toast.add({ color: 'error', description: msg, title: 'Update failed' })
+    if (!result.success) {
+      const messages = {
+        INVALID_CREDENTIALS: 'Your current password is incorrect.',
+        NOT_LOGGED_IN: 'Please sign in again.',
+        PASSWORD_HAS_SURROUNDING_WHITESPACE: 'Remove spaces at the beginning or end.',
+        PASSWORD_TOO_COMMON: 'Choose a less common password.',
+        PASSWORD_TOO_LONG: 'Use at most 100 characters.',
+        PASSWORD_TOO_SHORT: 'Use at least 10 characters.',
+        RATE_LIMITED: 'Wait a minute before trying again.'
+      }
+      toast.add({ color: 'error', description: messages[result.userError.error], title: 'Update failed' })
       return
     }
 
     currentPassword.value = ''
     newPassword.value = ''
     confirmPassword.value = ''
-    await refreshAuth()
     toast.add({
       color: 'success',
       description: 'Your password is updated.',
@@ -327,7 +243,7 @@ async function changeAccountPassword() {
           label="New password"
           name="new-password"
           required
-          hint="Minimum 8 characters."
+          hint="10–100 characters."
         >
           <UInput
             id="new-password"

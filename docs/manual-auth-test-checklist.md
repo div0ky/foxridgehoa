@@ -1,12 +1,12 @@
-# Manual auth test checklist
+# Admin sign-in checks
 
-Run with env from `.env.example` configured for both Nuxt and Convex.
+Use a disposable deployment and test accounts prepared using [the setup guide](./admin-auth-setup.md). Run `bun run test` for the permission and session tests.
 
-1. **Unauthenticated /admin** — Open `/admin` in a private window. Expect redirect to `/auth/signin` (with `redirect` query pointing back to `/admin` when `preserveReturnTo` is on).
-2. **Sign-in** — Use a provisioned admin (see [admin-auth-setup.md](./admin-auth-setup.md)). Expect **immediate client redirect** to `/admin` (or the `redirect` target) **without** a hard refresh; the Convex token must load while still on `/auth/signin`.
-3. **Session** — Refresh `/admin`; expect to stay on the page and the Convex `getCurrentUser` smoke UI to show your email.
-4. **Sign-out** — Use **Sign out** in the site header. Expect redirect to home (layout) and `/admin` to require sign-in again.
-5. **Public site** — `/`, `/updates`, and update detail pages still load without auth.
-6. **Open redirect** — Open `/auth/signin?redirect=https://evil.com` after sign-in; expect navigation to stay internal (defaults to `/admin` when the path is not a safe same-origin path).
-
-Optional: add Playwright or Vitest when CI requires automated coverage.
+1. Open `/admin/account?source=test` in a private window. Confirm the sign-in page retains the full return path. An external redirect must stay on the site.
+2. Enter a wrong password and check the credential error. A network failure should instead indicate temporary unavailability.
+3. Sign in with a provisioned account. Confirm the expected email, display name, operator role and return path. Reload the dashboard and check that the session persists.
+4. Verify the session cookies are HttpOnly and Secure on HTTPS. Ensure no refresh token is present in the sign-in response body or browser storage. Check that a cross-origin POST is rejected.
+5. Save a display name and verify it on the updates composer. Confirm a management or homeowner account cannot invite, publish or perform board-only actions.
+6. Sign in from a separate browser. Change the password in the first browser. Only that session should remain active. Confirm the old password fails and the new password works.
+7. Sign out. Open a protected page in each tab and confirm it requires sign-in. Public pages should still load anonymously without a session request.
+8. For a migration rehearsal, verify the original password, profile ID, role, name, email and past post author key on each disposable account. Confirm the invitation-only policy still holds.

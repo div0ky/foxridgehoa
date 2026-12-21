@@ -147,11 +147,10 @@ const subtitle = computed(() => {
   }
 })
 
-const { signOut } = useConvexAuth()
+const { signOut } = useOperatorAuth()
 
 async function onSignOut() {
   await signOut()
-  await navigateTo('/')
 }
 </script>
 

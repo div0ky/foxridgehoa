@@ -1,7 +1,7 @@
 import type { AuthConfig } from 'convex/server'
 
-import { getAuthConfigProvider } from '@convex-dev/better-auth/auth-config'
+import { convexAuthProvider } from '@convex-dev/auth/server'
 
 export default {
-  providers: [getAuthConfigProvider()]
+  providers: [convexAuthProvider()]
 } satisfies AuthConfig

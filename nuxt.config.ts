@@ -81,13 +81,7 @@ export default defineNuxtConfig({
     }
   },
   convex: {
-    auth: {
-      enabled: true,
-      routeProtection: {
-        preserveReturnTo: true,
-        redirectTo: '/auth/signin'
-      }
-    },
+    auth: { enabled: false },
     siteUrl:
       withoutTrailingSlash(process.env.NUXT_PUBLIC_CONVEX_SITE_URL)
       ?? withoutTrailingSlash(process.env.CONVEX_SITE_URL),

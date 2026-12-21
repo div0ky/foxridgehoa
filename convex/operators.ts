@@ -4,8 +4,8 @@ import type { Infer } from 'convex/values'
 import { ConvexError, v } from 'convex/values'
 
 import { internal } from './_generated/api'
-import { action, internalMutation, internalQuery } from './_generated/server'
-import { authComponent } from './auth'
+import { action, internalMutation } from './_generated/server'
+import { requireBoardMember } from './authz/requireBoardMember'
 import { signUpAndInsertOperatorProfile } from './operatorProvisioning'
 import { operatorRole } from './schema'
 
@@ -21,7 +21,6 @@ type InviteEmailConfig = {
 
 type ProvisionOperatorResult = {
   data: {
-    authUserId: string
     operatorProfileId: Id<'operatorProfiles'>
     userEmail?: string
   }
@@ -137,24 +136,6 @@ async function sendInviteEmail(args: {
   }
 }
 
-export const assertBoardMemberByAuthUserId = internalQuery({
-  args: {
-    authUserId: v.string()
-  },
-  handler: async (ctx, { authUserId }) => {
-    const profile = await ctx.db
-      .query('operatorProfiles')
-      .withIndex('by_authUserId', q => q.eq('authUserId', authUserId))
-      .unique()
-      .catch(() => null)
-
-    if (!profile || profile.role !== 'boardMember')
-      throw new ConvexError('Only board members can perform this action.')
-
-    return true
-  }
-})
-
 export const provisionOperatorInternal = internalMutation({
   args: {
     email: v.string(),
@@ -163,6 +144,7 @@ export const provisionOperatorInternal = internalMutation({
     role: operatorRole
   },
   handler: async (ctx, args) => {
+    await requireBoardMember(ctx)
     return await signUpAndInsertOperatorProfile({
       ctx,
       email: args.email,
@@ -180,17 +162,6 @@ export const inviteOperator = action({
     role: operatorRole
   },
   handler: async (ctx, args) => {
-    const user = await authComponent.safeGetAuthUser(ctx)
-    if (!user || typeof user._id !== 'string')
-      throw new ConvexError('Unauthenticated.')
-
-    const isBoardMember: boolean = await ctx.runQuery(
-      internal.operators.assertBoardMemberByAuthUserId,
-      { authUserId: user._id }
-    )
-    if (!isBoardMember)
-      throw new ConvexError('Only board members can perform this action.')
-
     const normalized = normalizeInviteInput(args)
     const emailConfig = readInviteEmailConfig()
 
