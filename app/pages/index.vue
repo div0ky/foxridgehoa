@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { hoaDuesNotice } from '~/config/hoa-dues'
 import { normalizeImportantDocumentIcon } from '~/config/important-document-icons'
 import {
   communityUpdateHeadline,
@@ -66,7 +67,7 @@ const communityUpdateTeasers = computed(() =>
 )
 
 const currentMonth = getHoaCurrentMonth()
-const shouldShowHoaPaymentReminder = [0, 1, 11].includes(currentMonth)
+const showWinterDuesNotice = [0, 1, 11].includes(currentMonth)
 
 type BoardMemberCard = {
   imageSrc?: string
@@ -119,11 +120,11 @@ const amenities = [
 
 const helpfulLinks = [
   {
-    description: 'Sign in to PayHOA to review your balance and submit HOA payments online.',
-    href: 'https://www.payhoa.com',
-    icon: 'lucide:credit-card',
-    linkLabel: 'Open PayHOA',
-    title: 'Pay HOA Dues'
+    description: hoaDuesNotice.description,
+    icon: 'lucide:info',
+    linkLabel: hoaDuesNotice.linkLabel,
+    title: hoaDuesNotice.title,
+    to: hoaDuesNotice.to
   },
   {
     description: 'Request resale and closing documents through GS Phillips.',
@@ -196,7 +197,7 @@ function iconForImportantDoc(icon?: string) {
         </div>
 
         <M3Card
-          v-if="shouldShowHoaPaymentReminder"
+          v-if="showWinterDuesNotice"
           variant="elevated"
           class="mx-auto mt-10 max-w-3xl border border-primary-200/80 bg-white/90 text-left shadow-xl shadow-primary-500/10 dark:border-primary-800 dark:bg-slate-900/90"
         >
@@ -204,27 +205,27 @@ function iconForImportantDoc(icon?: string) {
             <div>
               <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-primary-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary-700 dark:bg-primary-950/60 dark:text-primary-300">
                 <Icon
-                  name="lucide:banknote"
+                  name="lucide:megaphone"
                   class="h-4 w-4"
                 />
-                HOA Payments
+                Board update
               </div>
               <h2 class="text-2xl font-semibold text-slate-900 dark:text-white">
-                Need to pay your HOA bill?
+                {{ hoaDuesNotice.title }}
               </h2>
               <p class="mt-2 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-400">
-                Residents can log in to PayHOA to make winter dues payments online during billing season.
+                {{ hoaDuesNotice.description }}
               </p>
             </div>
             <M3Button
               variant="primary"
               size="lg"
-              href="https://www.payhoa.com"
-              icon="lucide:external-link"
+              :to="hoaDuesNotice.to"
+              icon="lucide:arrow-right"
               icon-position="right"
-              class="w-full md:w-auto"
+              class="w-full md:w-auto md:shrink-0"
             >
-              Go to PayHOA
+              {{ hoaDuesNotice.linkLabel }}
             </M3Button>
           </div>
         </M3Card>
@@ -374,7 +375,8 @@ function iconForImportantDoc(icon?: string) {
             variant="ghost"
             size="sm"
             :href="link.href"
-            icon="lucide:external-link"
+            :to="link.to"
+            :icon="link.to ? 'lucide:arrow-right' : 'lucide:external-link'"
             icon-position="right"
             class="w-full sm:w-auto"
           >
