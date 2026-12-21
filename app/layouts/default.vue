@@ -8,8 +8,6 @@ const colorMode = useColorMode()
 const { isAuthenticated, signOut } = useOperatorAuth()
 const route = useRoute()
 
-const { banner, isVisible } = await useSiteBanner()
-
 const currentYear = getHoaCurrentYear()
 const mobileNavOpen = ref(false)
 
@@ -75,10 +73,7 @@ watch(
     >
       Skip to main content
     </a>
-    <M3SiteBanner
-      v-if="isVisible && banner"
-      :body="banner.body"
-    />
+    <M3SiteBanner />
     <!-- M3 Expressive: Glass header with subtle backdrop blur -->
     <header class="sticky top-0 z-50 w-full border-b border-slate-200/50 bg-white/80 backdrop-blur-lg dark:border-slate-800/50 dark:bg-slate-900/80">
       <nav

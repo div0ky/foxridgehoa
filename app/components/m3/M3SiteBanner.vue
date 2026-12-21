@@ -1,13 +1,10 @@
 <script setup lang="ts">
-interface Props {
-  body: string
-}
-
-defineProps<Props>()
+const { banner, isVisible } = await useSiteBanner()
 </script>
 
 <template>
   <div
+    v-if="isVisible && banner"
     class="w-full border-b-2 border-primary-900 bg-gradient-to-r from-primary-800 via-primary-700 to-primary-800 shadow-md shadow-primary-950/30 transition-colors duration-300 dark:border-primary-700 dark:from-primary-900 dark:via-primary-800 dark:to-primary-900 dark:shadow-black/35"
     role="region"
     aria-label="Site announcement"
@@ -19,7 +16,7 @@ defineProps<Props>()
         aria-hidden="true"
       />
       <p class="break-words text-sm font-semibold leading-6 text-white drop-shadow-sm sm:text-body-lg">
-        {{ body }}
+        {{ banner.body }}
       </p>
     </div>
   </div>

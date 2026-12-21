@@ -49,6 +49,7 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    '/': { isr: 60 },
     '/**': {
       headers: {
         'Permissions-Policy': 'camera=(), geolocation=(), microphone=()',
@@ -61,7 +62,10 @@ export default defineNuxtConfig({
     },
     '/_og/**': { ssr: true },
     '/admin/**': { ssr: false },
-    '/auth/**': { ssr: false }
+    '/auth/**': { ssr: false },
+    '/contact-the-board': { isr: 60 },
+    '/updates': { isr: 60 },
+    '/updates/**': { isr: 60 }
   },
 
   compatibilityDate: '2024-07-11',

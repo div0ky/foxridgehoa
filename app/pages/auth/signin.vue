@@ -17,7 +17,7 @@ useHead({
 
 const route = useRoute()
 
-const { isAuthenticated, isPending, signIn } = useOperatorAuth()
+const { ensureRestored, isAuthenticated, isPending, signIn } = useOperatorAuth()
 
 const email = ref('')
 const password = ref('')
@@ -28,6 +28,7 @@ const defaultAfterLogin = '/admin'
 const signInUnavailable = 'Sign-in is temporarily unavailable. Please try again in a moment.'
 
 if (import.meta.client) {
+  ensureRestored()
   watch(
     [isAuthenticated, isPending],
     async ([authed, pending]) => {

@@ -15,7 +15,7 @@ export default defineConfig({
   }],
   test: {
     environment: 'edge-runtime',
-    include: ['app/**/*.test.ts', 'convex/**/*.test.ts'],
+    include: ['app/**/*.test.ts', 'convex/**/*.test.ts', 'server/**/*.test.ts'],
     server: {
       deps: {
         inline: ['convex-test', 'password-hash-wasm']
