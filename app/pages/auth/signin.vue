@@ -25,6 +25,7 @@ const formError = ref<string | null>(null)
 const isSubmitting = ref(false)
 
 const defaultAfterLogin = '/admin'
+const signInUnavailable = 'Sign-in is temporarily unavailable. Please try again in a moment.'
 
 if (import.meta.client) {
   watch(
@@ -53,14 +54,22 @@ async function onSubmit() {
       password: password.value
     })
     if (result.error) {
-      formError.value = 'Sign-in failed. Check your email and password.'
+      if (result.error.code === 'INVALID_EMAIL') {
+        formError.value = 'Enter a valid email address.'
+      } else if (result.error.code === 'INVALID_EMAIL_OR_PASSWORD') {
+        formError.value = 'Sign-in failed. Check your email and password.'
+      } else if (result.error.status === 429) {
+        formError.value = 'Too many sign-in attempts. Wait a minute and try again.'
+      } else {
+        formError.value = signInUnavailable
+      }
       return
     }
     await refreshAuth()
     const target = safeInternalPath(route.query.redirect, defaultAfterLogin)
     await navigateTo(target)
   } catch {
-    formError.value = 'Sign-in failed. Try again.'
+    formError.value = signInUnavailable
   } finally {
     isSubmitting.value = false
   }
