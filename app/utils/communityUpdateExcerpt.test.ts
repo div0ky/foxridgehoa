@@ -3,11 +3,11 @@ import { describe, expect, test } from 'vitest'
 import {
   communityUpdatePlainText,
   formatCommunityUpdateIsoDateTime,
-  getCommunityUpdateCanonicalUrl,
   getCommunityUpdateDetailPostedAt,
   getCommunityUpdatePostedAtLabel,
   getCommunityUpdateSeoDescription,
   getCommunityUpdateSeoTitle,
+  getCommunityUpdateSiteUrl,
   getCommunityUpdateTimelinePostedAt
 } from './communityUpdateExcerpt'
 
@@ -74,13 +74,13 @@ Please review [the agenda](https://example.com) before **Thursday**.
     ).toBe('News and reminders from the Fox Ridge HOA board.')
   })
 
-  test('builds canonical update URLs without duplicate slashes', () => {
-    expect(
-      getCommunityUpdateCanonicalUrl({
-        siteUrl: 'https://thefoxridgehoa.org/',
-        updateId: 'abc123'
-      })
-    ).toBe('https://thefoxridgehoa.org/updates/abc123')
+  test.each([
+    ['https://thefoxridgehoa.org/', 'https://www.thefoxridgehoa.org'],
+    ['https://www.thefoxridgehoa.org', 'https://www.thefoxridgehoa.org'],
+    ['https://preview.example.org/', 'https://preview.example.org'],
+    ['http://localhost:3000/', 'http://localhost:3000']
+  ])('uses a direct site URL for update links and images on %s', (configured, expected) => {
+    expect(getCommunityUpdateSiteUrl(configured)).toBe(expected)
   })
 
   test('formats posted date for social cards', () => {
