@@ -5,7 +5,7 @@ import { paginationOptsValidator } from 'convex/server'
 import { ConvexError, v } from 'convex/values'
 
 import { mutation, query } from './_generated/server'
-import { requireBoardMember, requireBoardMemberWithUser } from './authz/requireBoardMember'
+import { requireBoardMember } from './authz/requireBoardMember'
 
 const MAX_BODY_MARKDOWN_CHARS = 32_000
 const MAX_AUTHOR_NAME_CHARS = 160
@@ -223,7 +223,7 @@ export const createCommunityUpdate = mutation({
     postedAt: v.number()
   },
   handler: async (ctx, args) => {
-    const { user } = await requireBoardMemberWithUser(ctx)
+    const user = await requireBoardMember(ctx)
 
     const rawName = typeof user.name === 'string' ? user.name.trim() : ''
     if (!rawName)
@@ -255,7 +255,7 @@ export const createCommunityUpdate = mutation({
       createdAt: now,
       images: storageIds.map(storageId => ({ storageId })),
       postedAt: args.postedAt,
-      postedByAuthUserId: user._id,
+      postedByAuthUserId: user.authUserId ?? user._id,
       updatedAt: now
     })
 

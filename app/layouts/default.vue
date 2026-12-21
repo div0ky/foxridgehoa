@@ -5,7 +5,7 @@ import { hoaDuesNotice } from '~/config/hoa-dues'
 import { getHoaCurrentYear } from '~/utils/hoaMeetingDisplay'
 
 const colorMode = useColorMode()
-const { isAuthenticated, signOut } = useConvexAuth()
+const { isAuthenticated, signOut } = useOperatorAuth()
 const route = useRoute()
 
 const { banner, isVisible } = await useSiteBanner()
@@ -57,7 +57,6 @@ function closeMobileNav() {
 async function onSignOut() {
   closeMobileNav()
   await signOut()
-  await navigateTo('/')
 }
 
 watch(

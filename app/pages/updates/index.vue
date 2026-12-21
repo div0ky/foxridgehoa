@@ -25,8 +25,8 @@ const [
   profileState
 ] = await Promise.all([
   usePaginatedPublicCommunityUpdates(10),
-  useConvexQuery(api.auth.getCurrentUser, {}),
-  useConvexQuery(api.operatorProfiles.getMyOperatorProfile, {})
+  useConvexQuery(api.auth.getCurrentUser, {}, { server: false }),
+  useConvexQuery(api.operatorProfiles.getMyOperatorProfile, {}, { server: false })
 ])
 
 useSeoMeta({

@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@comark/nuxt": "^0.3.1",
-    "@convex-dev/better-auth": "^0.12.5",
+    "@convex-dev/auth": "2.1.0",
     "@iconify-json/lucide": "^1.2.118",
     "@nuxt/eslint": "^1.16.0",
     "@nuxt/fonts": "^0.14.0",
@@ -21,9 +21,8 @@
     "@resvg/resvg-js": "^2.6.2",
     "@vueuse/core": "^14.3.0",
     "@vueuse/nuxt": "^14.3.0",
-    "better-auth": "^1.6.23",
     "better-convex-nuxt": "0.4.0",
-    "convex": "^1.42.3",
+    "convex": "1.52.0",
     "eslint": "^9.39.5",
     "nuxt": "^4.4.8",
     "nuxt-og-image": "^6.7.2",
@@ -33,12 +32,14 @@
     "vue": "^3.5.40"
   },
   "devDependencies": {
+    "@convex-dev/better-auth": "^0.12.5",
     "@edge-runtime/vm": "^5.0.0",
     "@nuxtjs/color-mode": "^4.0.1",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/node": "^24.13.3",
-    "convex-test": "^0.0.50",
+    "convex-test": "^0.0.76",
     "eslint-plugin-perfectionist": "^5.10.0",
+    "password-hash-wasm": "0.0.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.10",
     "vue-tsc": "^3.3.7"
@@ -56,8 +57,5 @@
     "vite": "7.3.6",
     "ws": "8.21.0",
     "yaml": "2.8.3"
-  },
-  "patchedDependencies": {
-    "better-convex-nuxt@0.4.0": "patches/better-convex-nuxt@0.4.0.patch"
   }
 }

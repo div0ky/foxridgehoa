@@ -7,8 +7,8 @@ import { api } from '~~/convex/_generated/api'
 import InviteRoleSelect from '~/components/admin/InviteRoleSelect.vue'
 
 definePageMeta({
-  convexAuth: true,
-  layout: 'admin-dashboard'
+  layout: 'admin-dashboard',
+  middleware: 'operator'
 })
 
 defineOptions({ name: 'AdminInvitePage' })

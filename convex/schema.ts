@@ -70,9 +70,12 @@ export default defineSchema({
   }).index('by_year', ['year']),
 
   operatorProfiles: defineTable({
-    authUserId: v.string(),
+    // Retain the original author key on migrated accounts for historical posts.
+    authUserId: v.optional(v.string()),
+    email: v.string(),
+    name: v.string(),
     role: operatorRole
-  }).index('by_authUserId', ['authUserId']),
+  }),
 
   siteBanner: defineTable({
     body: v.string(),

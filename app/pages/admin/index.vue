@@ -5,8 +5,8 @@ import { api } from '~~/convex/_generated/api'
 import { operatorRoleDisplayLabel } from '~/types/hoa'
 
 definePageMeta({
-  convexAuth: true,
-  layout: 'admin-dashboard'
+  layout: 'admin-dashboard',
+  middleware: 'operator'
 })
 
 defineOptions({ name: 'AdminOverviewPage' })

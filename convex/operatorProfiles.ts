@@ -1,32 +1,19 @@
-import { query } from './_generated/server'
-import { authComponent } from './auth'
+import type { QueryCtx } from './_generated/server'
 
-/** Current session’s HOA profile linked to Better Auth user id (`authUserId`). */
+import { getAuthUserId } from '@convex-dev/auth/server'
+
+import { query } from './_generated/server'
+
+export async function currentOperator(ctx: QueryCtx) {
+  const id = await getAuthUserId<'operatorProfiles'>(ctx)
+  return id ? await ctx.db.get('operatorProfiles', id) : null
+}
+
 export const getMyOperatorProfile = query({
   args: {},
   handler: async (ctx) => {
-    const user = await authComponent.safeGetAuthUser(ctx)
-    if (!user || typeof user._id !== 'string')
-      return { data: { profile: null }, ok: true as const }
-
-    const doc = await ctx.db
-      .query('operatorProfiles')
-      .withIndex('by_authUserId', q => q.eq('authUserId', user._id))
-      .unique()
-      .catch(() => null)
-
-    if (!doc)
-      return { data: { profile: null }, ok: true as const }
-
-    return {
-      data: {
-        profile: {
-          authUserId: doc.authUserId,
-          operatorProfileId: doc._id,
-          role: doc.role
-        }
-      },
-      ok: true as const
-    }
+    const doc = await currentOperator(ctx)
+    const profile = doc ? { operatorProfileId: doc._id, role: doc.role } : null
+    return { data: { profile }, ok: true as const }
   }
 })

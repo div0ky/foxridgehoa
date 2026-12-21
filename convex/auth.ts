@@ -1,62 +1,46 @@
-import type { DataModel } from './_generated/dataModel'
+import { setupUsernamePassword } from '@convex-dev/auth/methods/username-password/server'
+import { setupConvexAuth } from '@convex-dev/auth/server'
+import { ConvexError, v } from 'convex/values'
 
-import { createClient, type GenericCtx } from '@convex-dev/better-auth'
-import { convex, crossDomain } from '@convex-dev/better-auth/plugins'
-import { betterAuth, type BetterAuthOptions } from 'better-auth/minimal'
+import { components, internal } from './_generated/api'
+import { internalMutation, mutation, query } from './_generated/server'
+import { currentOperator } from './operatorProfiles'
 
-import { components } from './_generated/api'
-import { query } from './_generated/server'
-import authConfig from './auth.config'
+const auth = setupConvexAuth({ component: components.auth, usersTable: 'operatorProfiles' })
+export const { refreshSession, signOut } = auth
 
-const siteUrl = process.env.SITE_URL!
-const convexSiteUrl = process.env.CONVEX_SITE_URL!
-
-/** Extra origins (e.g. local dev) — must also be set on Convex: `npx convex env set TRUSTED_ORIGINS ...` */
-function trustedOriginsForAuth(): string[] {
-  const extra = process.env.TRUSTED_ORIGINS?.split(',')
-    .map(prefix => prefix.trim())
-    .filter(Boolean) ?? []
-  return [...new Set([siteUrl, ...extra])]
-}
-
-export const authComponent = createClient<DataModel>(components.betterAuth, {
-  verbose: false
+// Accounts are provisioned by the board. Never export the sign-up mutation.
+export const rejectSignUp = internalMutation({
+  args: { method: v.object({ name: v.literal('usernamePassword'), profile: v.object({}) }) },
+  handler: async () => {
+    throw new ConvexError('An invitation is required.')
+  },
+  returns: v.id('operatorProfiles')
 })
 
-export function createAuthOptions(ctx: GenericCtx<DataModel>) {
-  return {
-    baseURL: convexSiteUrl,
-    database: authComponent.adapter(ctx),
-    emailAndPassword: {
-      autoSignIn: true,
-      disableSignUp: true,
-      enabled: true,
-      requireEmailVerification: false
-    },
-    plugins: [crossDomain({ siteUrl }), convex({ authConfig })],
-    secret: process.env.BETTER_AUTH_SECRET!,
-    trustedOrigins: trustedOriginsForAuth()
-  } satisfies BetterAuthOptions
-}
-
-export const createAuth = (ctx: GenericCtx<DataModel>) => betterAuth(createAuthOptions(ctx))
-
-/** Convex-only: sign-up API enabled — never pass this to HTTP `registerRoutes` (still uses `createAuth`). */
-export function createAuthForProvisioning(ctx: GenericCtx<DataModel>) {
-  const base = createAuthOptions(ctx)
-  return betterAuth({
-    ...base,
-    emailAndPassword: {
-      ...base.emailAndPassword!,
-      disableSignUp: false
-    }
-  })
-}
+export const { changePassword, signInWithUsernamePassword } = setupUsernamePassword(auth, {
+  component: components.authPassword,
+  usernameComponent: components.authUsername
+}).attachUserCallbacks({ createUser: internal.auth.rejectSignUp })
 
 export const getCurrentUser = query({
   args: {},
   handler: async (ctx) => {
-    const user = await authComponent.safeGetAuthUser(ctx)
-    return { ok: true as const, user: user ?? null }
+    const profile = await currentOperator(ctx)
+    const user = profile ? { email: profile.email, name: profile.name } : null
+    return { ok: true as const, user }
+  }
+})
+
+export const updateDisplayName = mutation({
+  args: { name: v.string() },
+  handler: async (ctx, args) => {
+    const profile = await currentOperator(ctx)
+    if (!profile)
+      throw new ConvexError('Unauthenticated.')
+    const name = args.name.trim()
+    if (!name || name.length > 160)
+      throw new ConvexError('Enter a display name of 1 to 160 characters.')
+    await ctx.db.patch(profile._id, { name })
   }
 })

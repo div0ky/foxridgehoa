@@ -17,7 +17,7 @@ useHead({
 
 const route = useRoute()
 
-const { isAuthenticated, isPending, refreshAuth, signIn } = useConvexAuth()
+const { isAuthenticated, isPending, signIn } = useOperatorAuth()
 
 const email = ref('')
 const password = ref('')
@@ -41,33 +41,27 @@ if (import.meta.client) {
 }
 
 async function onSubmit() {
+  if (isSubmitting.value || isPending.value)
+    return
   formError.value = null
   const trimmedEmail = email.value.trim()
   if (!trimmedEmail || !password.value) {
     formError.value = 'Enter your email and password.'
     return
   }
+  const length = [...password.value].length
+  if (password.value !== password.value.trim() || length < 8 || length > 100) {
+    formError.value = 'Passwords must be 8–100 characters with no spaces at either end. If your old password falls outside these limits, ask the site administrator for a reset.'
+    return
+  }
   isSubmitting.value = true
   try {
-    const result = await signIn.email({
-      email: trimmedEmail,
-      password: password.value
-    })
-    if (result.error) {
-      if (result.error.code === 'INVALID_EMAIL') {
-        formError.value = 'Enter a valid email address.'
-      } else if (result.error.code === 'INVALID_EMAIL_OR_PASSWORD') {
-        formError.value = 'Sign-in failed. Check your email and password.'
-      } else if (result.error.status === 429) {
-        formError.value = 'Too many sign-in attempts. Wait a minute and try again.'
-      } else {
-        formError.value = signInUnavailable
-      }
-      return
+    const error = await signIn(trimmedEmail, password.value)
+    if (error) {
+      formError.value = error === 'RATE_LIMITED'
+        ? 'Too many sign-in attempts. Wait a minute and try again.'
+        : 'Sign-in failed. Check your email and password.'
     }
-    await refreshAuth()
-    const target = safeInternalPath(route.query.redirect, defaultAfterLogin)
-    await navigateTo(target)
   } catch {
     formError.value = signInUnavailable
   } finally {
@@ -134,9 +128,9 @@ async function onSubmit() {
           size="md"
           button-type="submit"
           class="w-full"
-          :disabled="isSubmitting"
+          :disabled="isSubmitting || isPending"
         >
-          {{ isSubmitting ? 'Signing in…' : 'Sign in' }}
+          {{ isSubmitting ? 'Signing in…' : isPending ? 'Checking session…' : 'Sign in' }}
         </M3Button>
       </form>
     </M3Card>

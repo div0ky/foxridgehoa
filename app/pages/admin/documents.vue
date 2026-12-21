@@ -13,8 +13,8 @@ import {
 import { postPdfToConvexUploadUrl, validatePdfFile } from '~/utils/convexPdfUpload'
 
 definePageMeta({
-  convexAuth: true,
-  layout: 'admin-dashboard'
+  layout: 'admin-dashboard',
+  middleware: 'operator'
 })
 
 defineOptions({ name: 'AdminImportantDocumentsPage' })
