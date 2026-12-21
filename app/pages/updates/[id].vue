@@ -7,11 +7,11 @@ import CommunityUpdateAttachmentGallery from '~/components/CommunityUpdateAttach
 import CommunityUpdateMarkdown from '~/components/CommunityUpdateMarkdown.vue'
 import {
   formatCommunityUpdateIsoDateTime,
-  getCommunityUpdateCanonicalUrl,
   getCommunityUpdateDetailPostedAt,
   getCommunityUpdatePostedAtLabel,
   getCommunityUpdateSeoDescription,
-  getCommunityUpdateSeoTitle
+  getCommunityUpdateSeoTitle,
+  getCommunityUpdateSiteUrl
 } from '~/utils/communityUpdateExcerpt'
 
 const route = useRoute()
@@ -78,12 +78,13 @@ const seoDescription = computed(() =>
     bodyMarkdown: update.value?.bodyMarkdown ?? ''
   })
 )
-const canonicalUrl = computed(() =>
-  getCommunityUpdateCanonicalUrl({
-    siteUrl: runtimeConfig.public.siteUrl,
-    updateId: updateId.value
-  })
-)
+const siteUrl = getCommunityUpdateSiteUrl(runtimeConfig.public.siteUrl)
+const canonicalUrl = computed(() => `${siteUrl}/updates/${updateId.value}`)
+
+// nuxt-og-image resolves absolute image URLs from the request's site config.
+if (import.meta.server)
+  updateSiteConfig({ url: siteUrl })
+
 const postedAtLabel = computed(() => {
   if (!update.value)
     return ''
@@ -124,6 +125,8 @@ async function copyUpdateLink() {
   }
 }
 
+// Keep the preview metadata with the page title, before inline CSS and scripts.
+const previewHeadOptions = { tagPriority: 10 }
 useSeoMeta({
   description: seoDescription,
   ogDescription: seoDescription,
@@ -134,7 +137,7 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
   twitterDescription: seoDescription,
   twitterTitle: pageTitle
-})
+}, previewHeadOptions)
 
 useHead({
   link: [
@@ -149,7 +152,7 @@ useHead({
       property: 'article:published_time'
     }
   ]
-})
+}, previewHeadOptions)
 
 defineOgImage('CommunityUpdate', {
   authorDisplayName,

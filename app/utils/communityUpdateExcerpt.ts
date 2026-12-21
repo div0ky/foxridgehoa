@@ -92,10 +92,10 @@ export function getCommunityUpdateSeoDescription(
   return truncatePreviewText(preview, maxChars)
 }
 
-export function getCommunityUpdateCanonicalUrl(
-  { siteUrl, updateId }: { siteUrl: string, updateId: string }
-): string {
-  return `${siteUrl.replace(/\/+$/, '')}/updates/${updateId}`
+export function getCommunityUpdateSiteUrl(siteUrl: string): string {
+  const base = siteUrl.replace(/\/+$/, '')
+  // Vercel redirects the apex to www. Pointing og:url back at the apex creates a loop.
+  return base === 'https://thefoxridgehoa.org' ? 'https://www.thefoxridgehoa.org' : base
 }
 
 function toValidDate(ms: number): Date | null {
