@@ -16,7 +16,7 @@
         "@vueuse/core": "^14.3.0",
         "@vueuse/nuxt": "^14.3.0",
         "better-auth": "^1.6.23",
-        "better-convex-nuxt": "^0.4.0",
+        "better-convex-nuxt": "0.4.0",
         "convex": "^1.42.3",
         "eslint": "^9.39.5",
         "nuxt": "^4.4.8",
@@ -38,6 +38,9 @@
         "vue-tsc": "^3.3.7",
       },
     },
+  },
+  "patchedDependencies": {
+    "better-convex-nuxt@0.4.0": "patches/better-convex-nuxt@0.4.0.patch",
   },
   "overrides": {
     "defu": "6.1.7",

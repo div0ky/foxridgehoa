@@ -22,7 +22,7 @@
     "@vueuse/core": "^14.3.0",
     "@vueuse/nuxt": "^14.3.0",
     "better-auth": "^1.6.23",
-    "better-convex-nuxt": "^0.4.0",
+    "better-convex-nuxt": "0.4.0",
     "convex": "^1.42.3",
     "eslint": "^9.39.5",
     "nuxt": "^4.4.8",
@@ -56,5 +56,8 @@
     "vite": "7.3.6",
     "ws": "8.21.0",
     "yaml": "2.8.3"
+  },
+  "patchedDependencies": {
+    "better-convex-nuxt@0.4.0": "patches/better-convex-nuxt@0.4.0.patch"
   }
 }
